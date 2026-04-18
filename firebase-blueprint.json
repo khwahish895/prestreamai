@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and cumulative performance metrics",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "topicsMastery": {
+          "type": "object",
+          "description": "Map of topic names to mastery percentage (0-100)"
+        },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "totalSessions": { "type": "integer" },
+            "totalQuestionsSolved": { "type": "integer" },
+            "averageAccuracy": { "type": "number" },
+            "lastActive": { "type": "string", "format": "date-time" }
+          }
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "A question in the interview bank",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string", "enum": ["DSA", "System Design", "Behavioral", "Technical"] },
+        "difficulty": { "type": "string", "enum": ["Easy", "Medium", "Hard"] },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "company": { "type": "string" },
+        "solution": { "type": "string" },
+        "testCases": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["title", "content", "category", "difficulty"]
+    },
+    "Session": {
+      "title": "Session",
+      "description": "An interview session or mock test",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["Mock Test", "Review", "Coding Practice"] },
+        "status": { "type": "string", "enum": ["active", "completed"] },
+        "score": { "type": "number" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "aiFeedback": { "type": "string" }
+      },
+      "required": ["userId", "type", "status", "startedAt"]
+    },
+    "Attempt": {
+      "title": "Attempt",
+      "description": "User's attempt at a specific question",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string" },
+        "questionId": { "type": "string" },
+        "userCode": { "type": "string" },
+        "userAnswer": { "type": "string" },
+        "isCorrect": { "type": "boolean" },
+        "timeSpent": { "type": "integer", "description": "Time spent in seconds" },
+        "aiNotes": { "type": "string" }
+      },
+      "required": ["sessionId", "questionId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User account documents"
+    },
+    "/questions/{questionId}": {
+      "schema": "Question",
+      "description": "Central question bank"
+    },
+    "/sessions/{sessionId}": {
+      "schema": "Session",
+      "description": "Individual interview sessions"
+    },
+    "/sessions/{sessionId}/attempts/{attemptId}": {
+      "schema": "Attempt",
+      "description": "Attempts within a specific session"
+    }
+  }
+}
